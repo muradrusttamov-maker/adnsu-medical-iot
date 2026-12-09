@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ADNSU | Səhiyyədə IoT Uzaqdan Monitorinq</title>
+<script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
+<style>
+  :root { --bg:#072a2e; --card:#0d5c63; --card2:#12717a; --mint:#2ec4b6; --red:#e63946; --text:#ffffff; --muted:#cde7e9; }
+  * { box-sizing:border-box; font-family:'Segoe UI',system-ui,sans-serif; }
+  body { margin:0; background:var(--bg); color:var(--text); }
+  header { background:#051e21; border-bottom:3px solid var(--mint); padding:16px 28px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+  header h1 { margin:0; font-size:20px; }
+  header p { margin:4px 0 0; font-size:13px; color:var(--muted); }
+  .badge { background:rgba(46,196,182,0.18); color:var(--mint); border:1px solid var(--mint); padding:6px 12px; border-radius:999px; font-size:12px; font-weight:700; }
+  .container { max-width:1280px; margin:20px auto; padding:0 20px; }
+  .alert-bar { background:var(--red); color:#fff; padding:12px 18px; border-radius:10px; font-weight:800; margin-bottom:14px; display:none; }
+  .ok-bar { background:rgba(46,196,182,0.2); border:1px solid var(--mint); color:#e2f8f5; padding:10px 16px; border-radius:10px; font-weight:700; margin-bottom:14px; display:none; }
+  .kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:16px; }
+  @media (max-width:760px){ .kpis{grid-template-columns:repeat(2,1fr);} }
+  .kpi { background:var(--card); border-radius:12px; padding:14px; border-left:4px solid var(--mint); }
+  .kpi .val { font-size:24px; font-weight:800; }
+  .kpi .lbl { font-size:12px; color:var(--muted); margin-top:4px; }
+  .grid-2 { display:grid; grid-template-columns:1fr 1.45fr; gap:18px; }
+  @media (max-width:900px){ .grid-2{grid-template-columns:1fr;} }
+  .card { background:var(--card); border:1px solid #1b7f88; border-radius:14px; padding:18px; }
+  .card h2 { margin:0 0 10px; font-size:17px; color:var(--mint); }
+  label { display:block; font-size:13px; color:var(--muted); margin:8px 0 4px; }
+  input, select { background:#051e21; color:#fff; border:1px solid #1b7f88; border-radius:8px; padding:8px 10px; width:100%; font-size:13px; }
+  .btn { background:var(--mint); color:#051e21; border:none; padding:10px 16px; border-radius:8px; font-weight:800; cursor:pointer; font-size:13px; }
+  .btn-sec { background:var(--card2); color:#fff; border:1px solid #2ec4b6; padding:9px 14px; border-radius:8px; font-weight:600; cursor:pointer; font-size:13px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Səhiyyədə IoT: Pasiyent Monitorinqi və Təcili Xəbərdarlıq Sistemi</h1>
+    <p>ADNSU • Qrup: 685.23 • Tələbə: Yusif Qəmbərov • Fənn: Əşyaların İnterneti (IoT)</p>
+  </div>
+  <span class="badge">Real-Vaxt EKQ & Vital Monitor</span>
+</header>
+
+<div class="container">
+  <div id="crit-bar" class="alert-bar"></div>
+  <div id="norm-bar" class="ok-bar">Pasiyentin bütün vital göstəriciləri normal diapazondadır.</div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="val" id="v-pat">-</div><div class="lbl">Seçilmiş Pasiyent</div></div>
+    <div class="kpi" style="border-color:#f59e0b"><div class="val" id="v-bpm">-</div><div class="lbl">Ürək Döyüntüsü (BPM)</div></div>
+    <div class="kpi" style="border-color:#38bdf8"><div class="val" id="v-spo2">-</div><div class="lbl">Qanda Oksigen (SpO2)</div></div>
+    <div class="kpi" style="border-color:var(--red)"><div class="val" id="v-temp">-</div><div class="lbl">Bədən Hərarəti (°C)</div></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h2>Pasiyent və Kritik Hədd Parametrləri</h2>
+      <label>Pasiyent Seçimi</label>
+      <select id="pat-sel" onchange="loadPreset()">
+        <option value="P-101">P-101 • Əli Həsənov (Normal)</option>
+        <option value="P-102">P-102 • Leyla Məmmədova (Normal)</option>
+        <option value="P-103">P-103 • Rəşad Quliyev (Nəzarət)</option>
+        <option value="P-104" selected>P-104 • Nigar Əliyeva (Kritik)</option>
+      </select>
+      <label>Ürək Döyüntüsü (BPM): <b id="l-bpm">144</b></label>
+      <input type="range" id="bpm" min="50" max="170" value="144" oninput="document.getElementById('l-bpm').innerText=this.value">
+      <label>SpO2 (%): <b id="l-spo2">88.5</b></label>
+      <input type="range" id="spo2" min="80" max="100" step="0.5" value="88.5" oninput="document.getElementById('l-spo2').innerText=this.value">
+      <label>Temperatur (°C): <b id="l-temp">39.2</b></label>
+      <input type="range" id="temp" min="35.5" max="41.0" step="0.1" value="39.2" oninput="document.getElementById('l-temp').innerText=this.value">
+      <div style="display:flex;gap:10px;margin-top:14px">
+        <button class="btn" style="flex:1" onclick="runMonitor()">Vital Göstəriciləri Yoxla</button>
+        <button class="btn-sec" onclick="exportCSV()">CSV İxrac</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Real-Vaxt EKQ (P-QRS-T) Siqnal Dalğası</h2>
+      <div id="ecg-chart" style="height:360px"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const PRESETS = {
+  "P-101": {bpm:74, spo2:98.2, temp:36.6},
+  "P-102": {bpm:82, spo2:97.4, temp:36.9},
+  "P-103": {bpm:108, spo2:93.8, temp:37.8},
+  "P-104": {bpm:144, spo2:88.5, temp:39.2}
+};
+function loadPreset() {
+  const p = PRESETS[document.getElementById('pat-sel').value];
+  document.getElementById('bpm').value = p.bpm; document.getElementById('l-bpm').innerText = p.bpm;
+  document.getElementById('spo2').value = p.spo2; document.getElementById('l-spo2').innerText = p.spo2;
+  document.getElementById('temp').value = p.temp; document.getElementById('l-temp').innerText = p.temp;
+  runMonitor();
+}
+async function runMonitor() {
+  const payload = {
+    patient_id: document.getElementById('pat-sel').value,
+    bpm: +document.getElementById('bpm').value,
+    spo2: +document.getElementById('spo2').value,
+    temp: +document.getElementById('temp').value
+  };
+  const res = await fetch('/api/monitor', {
+    method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)
+  }).then(r=>r.json());
+
+  document.getElementById('v-pat').innerText = res.patient_id;
+  document.getElementById('v-bpm').innerText = res.bpm + ' BPM';
+  document.getElementById('v-spo2').innerText = res.spo2 + ' %';
+  document.getElementById('v-temp').innerText = res.temp + ' °C';
+
+  const cb = document.getElementById('crit-bar'), nb = document.getElementById('norm-bar');
+  if (res.is_critical) {
+    cb.style.display = 'block'; nb.style.display = 'none';
+    cb.innerText = '🚨 TƏCİLİ XƏBƏRDARLIQ (' + res.patient_name + '): ' + res.alerts.join('  |  ');
+  } else {
+    cb.style.display = 'none'; nb.style.display = 'block';
+  }
+
+  Plotly.newPlot('ecg-chart', [{
+    x: res.ecg_t, y: res.ecg_v, mode: 'lines',
+    line: {color: res.is_critical ? '#e63946' : '#2ec4b6', width: 2.5}
+  }], {
+    title: {text:`${res.patient_name} — EKQ Dalğası (${res.bpm} BPM)`, font:{color:'#fff'}},
+    xaxis:{title:'Zaman (saniyə)'}, yaxis:{title:'Potensial (mV)'},
+    paper_bgcolor:'#0d5c63', plot_bgcolor:'#051e21', font:{color:'#cde7e9'},
+    margin:{t:42, l:50, r:15, b:45}
+  }, {responsive:true});
+}
+async function exportCSV() {
+  const resp = await fetch('/api/export.csv', {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'});
+  const blob = await resp.blob();
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'sehiyye_iot_pasiyentler.csv'; a.click();
+}
+runMonitor();
+</script>
+</body>
+</html>
