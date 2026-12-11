@@ -48,7 +48,6 @@ def api_monitor():
     if temp > temp_lim:
         alerts.append(f"Yüksək hərarət: {temp:.1f}°C (> {temp_lim:.1f}°C)")
 
-    # Synthetic ECG P-QRS-T waveform
     t = np.linspace(0, 3.0, 240)
     freq = max(0.8, bpm / 60.0)
     phase = (t * freq) % 1.0
@@ -60,17 +59,25 @@ def api_monitor():
         + 0.28 * np.exp(-((phase - 0.65) / 0.05) ** 2)
     )
 
+    is_crit = len(alerts) > 0
+    story_steps = [
+        f"1. Sensor Oxunuşu: {base['name']} üçün {bpm:.0f} BPM, {spo2:.1f}% SpO2, {temp:.1f}°C qəbul edildi.",
+        "2. EKQ Sintezi: Ürək döyüntüsü tezliyinə uyğun P-QRS-T dalğası quruldu.",
+        f"3. Diaqnoz: {'KRİTİK! ' + ', '.join(alerts) if is_crit else 'Bütün vital göstəricilər normaldır.'}",
+        f"4. Qərar: {'Növbətçi həkimə TƏCİLİ XƏBƏRDARLIQ göndərildi!' if is_crit else 'Məlumat adi rejimdə tibbi arxivə yazıldı.'}",
+    ]
+
     return jsonify({
         "patient_id": pid,
         "patient_name": base["name"],
         "bpm": bpm,
         "spo2": spo2,
         "temp": temp,
-        "is_critical": len(alerts) > 0,
+        "is_critical": is_crit,
         "alerts": alerts,
         "ecg_t": [round(float(x), 3) for x in t],
         "ecg_v": [round(float(y), 3) for y in ecg],
-        "patients": PATIENTS,
+        "story_steps": story_steps,
     })
 
 

@@ -9,25 +9,28 @@
   :root { --bg:#072a2e; --card:#0d5c63; --card2:#12717a; --mint:#2ec4b6; --red:#e63946; --text:#ffffff; --muted:#cde7e9; }
   * { box-sizing:border-box; font-family:'Segoe UI',system-ui,sans-serif; }
   body { margin:0; background:var(--bg); color:var(--text); }
-  header { background:#051e21; border-bottom:3px solid var(--mint); padding:16px 28px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+  header { background:#051e21; border-bottom:3px solid var(--mint); padding:14px 28px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
   header h1 { margin:0; font-size:20px; }
   header p { margin:4px 0 0; font-size:13px; color:var(--muted); }
   .badge { background:rgba(46,196,182,0.18); color:var(--mint); border:1px solid var(--mint); padding:6px 12px; border-radius:999px; font-size:12px; font-weight:700; }
-  .container { max-width:1280px; margin:20px auto; padding:0 20px; }
-  .alert-bar { background:var(--red); color:#fff; padding:12px 18px; border-radius:10px; font-weight:800; margin-bottom:14px; display:none; }
-  .ok-bar { background:rgba(46,196,182,0.2); border:1px solid var(--mint); color:#e2f8f5; padding:10px 16px; border-radius:10px; font-weight:700; margin-bottom:14px; display:none; }
-  .kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:16px; }
+  .container { max-width:1280px; margin:18px auto; padding:0 20px; }
+  .story-bar { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:14px; }
+  @media (max-width:850px){ .story-bar{grid-template-columns:1fr 1fr;} }
+  .step-box { background:#051e21; border:1px solid #1b7f88; border-top:3px solid var(--mint); border-radius:10px; padding:10px 12px; font-size:12.5px; line-height:1.45; color:#e2f8f5; }
+  .alert-bar { background:var(--red); color:#fff; padding:11px 16px; border-radius:10px; font-weight:800; margin-bottom:12px; display:none; }
+  .ok-bar { background:rgba(46,196,182,0.2); border:1px solid var(--mint); color:#e2f8f5; padding:10px 16px; border-radius:10px; font-weight:700; margin-bottom:12px; display:none; }
+  .kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:14px; }
   @media (max-width:760px){ .kpis{grid-template-columns:repeat(2,1fr);} }
-  .kpi { background:var(--card); border-radius:12px; padding:14px; border-left:4px solid var(--mint); }
-  .kpi .val { font-size:24px; font-weight:800; }
-  .kpi .lbl { font-size:12px; color:var(--muted); margin-top:4px; }
-  .grid-2 { display:grid; grid-template-columns:1fr 1.45fr; gap:18px; }
+  .kpi { background:var(--card); border-radius:12px; padding:12px 14px; border-left:4px solid var(--mint); }
+  .kpi .val { font-size:22px; font-weight:800; }
+  .kpi .lbl { font-size:12px; color:var(--muted); margin-top:3px; }
+  .grid-2 { display:grid; grid-template-columns:1fr 1.45fr; gap:16px; }
   @media (max-width:900px){ .grid-2{grid-template-columns:1fr;} }
-  .card { background:var(--card); border:1px solid #1b7f88; border-radius:14px; padding:18px; }
-  .card h2 { margin:0 0 10px; font-size:17px; color:var(--mint); }
-  label { display:block; font-size:13px; color:var(--muted); margin:8px 0 4px; }
-  input, select { background:#051e21; color:#fff; border:1px solid #1b7f88; border-radius:8px; padding:8px 10px; width:100%; font-size:13px; }
-  .btn { background:var(--mint); color:#051e21; border:none; padding:10px 16px; border-radius:8px; font-weight:800; cursor:pointer; font-size:13px; }
+  .card { background:var(--card); border:1px solid #1b7f88; border-radius:14px; padding:16px; }
+  .card h2 { margin:0 0 10px; font-size:16px; color:var(--mint); }
+  label { display:block; font-size:12.5px; color:var(--muted); margin:8px 0 3px; }
+  input, select { background:#051e21; color:#fff; border:1px solid #1b7f88; border-radius:8px; padding:7px 10px; width:100%; font-size:13px; }
+  .btn { background:var(--mint); color:#051e21; border:none; padding:10px 14px; border-radius:8px; font-weight:800; cursor:pointer; font-size:13px; }
   .btn-sec { background:var(--card2); color:#fff; border:1px solid #2ec4b6; padding:9px 14px; border-radius:8px; font-weight:600; cursor:pointer; font-size:13px; }
 </style>
 </head>
@@ -37,10 +40,11 @@
     <h1>Səhiyyədə IoT: Pasiyent Monitorinqi və Təcili Xəbərdarlıq Sistemi</h1>
     <p>ADNSU • Qrup: 685.23 • Tələbə: Yusif Qəmbərov • Fənn: Əşyaların İnterneti (IoT)</p>
   </div>
-  <span class="badge">Real-Vaxt EKQ & Vital Monitor</span>
+  <span class="badge">Addım-Addım Kliniki IoT</span>
 </header>
 
 <div class="container">
+  <div class="story-bar" id="story-bar"></div>
   <div id="crit-bar" class="alert-bar"></div>
   <div id="norm-bar" class="ok-bar">Pasiyentin bütün vital göstəriciləri normal diapazondadır.</div>
 
@@ -53,7 +57,7 @@
 
   <div class="grid-2">
     <div class="card">
-      <h2>Pasiyent və Kritik Hədd Parametrləri</h2>
+      <h2>Addım 1: Pasiyent və Sensor Göstəriciləri</h2>
       <label>Pasiyent Seçimi</label>
       <select id="pat-sel" onchange="loadPreset()">
         <option value="P-101">P-101 • Əli Həsənov (Normal)</option>
@@ -74,7 +78,7 @@
     </div>
     <div class="card">
       <h2>Real-Vaxt EKQ (P-QRS-T) Siqnal Dalğası</h2>
-      <div id="ecg-chart" style="height:360px"></div>
+      <div id="ecg-chart" style="height:340px"></div>
     </div>
   </div>
 </div>
@@ -104,6 +108,7 @@ async function runMonitor() {
     method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)
   }).then(r=>r.json());
 
+  document.getElementById('story-bar').innerHTML = res.story_steps.map(s=>`<div class="step-box">${s}</div>`).join('');
   document.getElementById('v-pat').innerText = res.patient_id;
   document.getElementById('v-bpm').innerText = res.bpm + ' BPM';
   document.getElementById('v-spo2').innerText = res.spo2 + ' %';
